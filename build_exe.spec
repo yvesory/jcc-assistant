@@ -97,7 +97,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="金铲铲助手",
+    name="JCC Assistant",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -109,6 +109,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon="assets/app.ico",
+    version="version_info.txt",
 )
 
 coll = COLLECT(
@@ -118,5 +119,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="金铲铲助手",
+    name="JCC Assistant",
 )

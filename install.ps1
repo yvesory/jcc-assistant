@@ -8,9 +8,10 @@ $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Repo = "yvesory/jcc-assistant"
-$AppName = "金铲铲助手"
-$ExeName = "金铲铲助手.exe"
-$FallbackUrl = "https://github.com/$Repo/releases/download/v1.0.0/jcc-assistant-v1.0.0-win64.zip"
+$AppName = "JCC Assistant"
+$LegacyAppName = "金铲铲助手"
+$ExeName = "JCC Assistant.exe"
+$FallbackUrl = "https://github.com/$Repo/releases/download/v1.1.0/jcc-assistant-v1.1.0-win64.zip"
 
 if ([string]::IsNullOrWhiteSpace($InstallDir)) {
     $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\$AppName"
@@ -18,7 +19,7 @@ if ([string]::IsNullOrWhiteSpace($InstallDir)) {
 
 Write-Host "[1/4] 正在获取最新版本下载地址..." -ForegroundColor Cyan
 $DownloadUrl = $FallbackUrl
-$Tag = "v1.0.0"
+$Tag = "v1.1.0"
 try {
     $ApiUrl = "https://api.github.com/repos/$Repo/releases/latest"
     $Release = Invoke-RestMethod -Uri $ApiUrl -Headers @{ "User-Agent" = "jcc-assistant-installer" } -TimeoutSec 15
@@ -33,8 +34,8 @@ try {
 Write-Host "  版本: $Tag"
 Write-Host "  地址: $DownloadUrl"
 
-# 关闭正在运行的旧实例，避免文件被占用
-Get-Process -Name $AppName -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+# 关闭正在运行的旧实例（含旧版中文名），避免文件被占用
+Get-Process -Name $AppName, $LegacyAppName -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 300
 
 $TempRoot = Join-Path $env:TEMP ("jcc-install-" + [Guid]::NewGuid().ToString("N"))
@@ -99,7 +100,7 @@ try {
         $Sc1.TargetPath = $TargetExe
         $Sc1.WorkingDirectory = $InstallDir
         $Sc1.IconLocation = "$TargetExe,0"
-        $Sc1.Description = "金铲铲之战实时悬浮助手"
+        $Sc1.Description = "JCC Assistant by yvesory"
         $Sc1.Save()
 
         $StartMenuLnk = Join-Path $StartMenuDir "$AppName.lnk"
@@ -107,12 +108,17 @@ try {
         $Sc2.TargetPath = $TargetExe
         $Sc2.WorkingDirectory = $InstallDir
         $Sc2.IconLocation = "$TargetExe,0"
-        $Sc2.Description = "金铲铲之战实时悬浮助手"
+        $Sc2.Description = "JCC Assistant by yvesory"
         $Sc2.Save()
+
+        # 清理旧版中文名快捷方式，避免重复图标
+        Remove-Item -Path (Join-Path $DesktopDir "$LegacyAppName.lnk") -Force -ErrorAction SilentlyContinue
+        Remove-Item -Path (Join-Path $StartMenuDir "$LegacyAppName.lnk") -Force -ErrorAction SilentlyContinue
     }
 
     Write-Host ""
-    Write-Host "安装完成！" -ForegroundColor Green
+    Write-Host "安装完成！JCC Assistant $Tag by yvesory" -ForegroundColor Green
+    Write-Host "项目主页: https://github.com/$Repo"
     Write-Host "INSTALLED_EXE=$TargetExe"
     if (-not $NoShortcuts) {
         Write-Host "DESKTOP_SHORTCUT=$DesktopLnk"

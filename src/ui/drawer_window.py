@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import webbrowser
 from typing import List, Optional
 
 from PySide6.QtCore import QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -13,13 +14,22 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QPushButton,
     QScrollArea,
     QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from src.config import FilterConfig
+from src.config import (
+    APP_AUTHOR,
+    APP_NAME,
+    APP_REPO_URL,
+    APP_VERSION,
+    BASE_DIR,
+    RESOURCE_DIR,
+    FilterConfig,
+)
 from src.models import CompDetail, DataBundle, HeroBuild
 from src.ui.icon_loader import IconCache
 from src.ui.theme import (
@@ -424,6 +434,117 @@ class SearchBoxFrame(QFrame):
         p.end()
 
 
+class AboutDialog(QDialog):
+    """极简黑曜石八边形「关于」弹窗，展示专属 Logo、作者署名与项目主页。"""
+
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Dialog | Qt.WindowType.WindowStaysOnTopHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setWindowTitle(f"关于 {APP_NAME}")
+        self.setFixedSize(316, 286)
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        card = DrawerPanelFrame(self)
+        outer.addWidget(card)
+
+        v = QVBoxLayout(card)
+        v.setContentsMargins(24, 24, 24, 20)
+        v.setSpacing(6)
+        v.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        logo_lbl = QLabel(card)
+        logo_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        logo_lbl.setStyleSheet("background: transparent;")
+        logo_path = RESOURCE_DIR / "assets" / "logo.png"
+        if not logo_path.exists():
+            logo_path = BASE_DIR / "assets" / "logo.png"
+        if logo_path.exists():
+            pm = QPixmap(str(logo_path))
+            if not pm.isNull():
+                logo_lbl.setPixmap(pm.scaled(76, 76, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        v.addWidget(logo_lbl)
+        v.addSpacing(4)
+
+        ff = ui_font_family()
+        nf = num_font_family()
+
+        title = QLabel(APP_NAME, card)
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet(f"color: #FAFAFA; font-family: '{nf}'; font-size: 18px; font-weight: 700; background: transparent;")
+        v.addWidget(title)
+
+        meta = QLabel(f"v{APP_VERSION}  ·  by {APP_AUTHOR}", card)
+        meta.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        meta.setStyleSheet(f"color: #F5C451; font-family: '{nf}'; font-size: 12px; font-weight: 600; background: transparent;")
+        v.addWidget(meta)
+
+        v.addSpacing(4)
+        desc = QLabel("金铲铲之战 PC 端低开销实时悬浮助手", card)
+        desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        desc.setStyleSheet(f"color: rgba(250, 250, 250, 175); font-family: '{ff}'; font-size: 11px; background: transparent;")
+        v.addWidget(desc)
+
+        v.addSpacing(6)
+        sep = QFrame(card)
+        sep.setFixedHeight(1)
+        sep.setFixedWidth(220)
+        sep.setStyleSheet("background: rgba(255, 255, 255, 22); border: none;")
+        v.addWidget(sep, alignment=Qt.AlignmentFlag.AlignCenter)
+        v.addSpacing(6)
+
+        link_btn = QPushButton("GitHub · yvesory/jcc-assistant", card)
+        link_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        link_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: transparent;
+                border: none;
+                color: #FAFAFA;
+                font-family: '{nf}';
+                font-size: 11px;
+                padding: 2px 6px;
+            }}
+            QPushButton:hover {{
+                color: #F5C451;
+            }}
+        """)
+        link_btn.clicked.connect(lambda: webbrowser.open(APP_REPO_URL))
+        v.addWidget(link_btn, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        copy_lbl = QLabel(f"© 2026 {APP_AUTHOR}", card)
+        copy_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        copy_lbl.setStyleSheet(f"color: rgba(250, 250, 250, 110); font-family: '{nf}'; font-size: 10px; background: transparent;")
+        v.addWidget(copy_lbl)
+
+        v.addSpacing(6)
+        close_btn = QPushButton("关闭", card)
+        close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        close_btn.setFixedSize(88, 28)
+        close_btn.setStyleSheet(f"""
+            QPushButton {{
+                background: rgba(255, 255, 255, 16);
+                color: #FAFAFA;
+                border: 1px solid rgba(255, 255, 255, 48);
+                border-radius: 0px;
+                font-family: '{ff}';
+                font-size: 11px;
+            }}
+            QPushButton:hover {{
+                background: rgba(255, 255, 255, 32);
+                border-color: rgba(255, 255, 255, 120);
+            }}
+        """)
+        close_btn.clicked.connect(self.accept)
+        v.addWidget(close_btn, alignment=Qt.AlignmentFlag.AlignCenter)
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        hwnd = int(self.winId())
+        user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+        self.raise_()
+        self.activateWindow()
+
+
 class DrawerPanelFrame(QFrame):
     """八边形切角黑曜石主面板。"""
 
@@ -591,6 +712,26 @@ class CompDrawerWindow(QWidget):
         self.list_layout.addStretch(1)
         self.scroll.setWidget(self.list_container)
         pv.addWidget(self.scroll, 1)
+
+        footer = QPushButton(f"{APP_NAME} v{APP_VERSION} · by {APP_AUTHOR}", self.panel)
+        footer.setCursor(Qt.CursorShape.PointingHandCursor)
+        footer.setFixedHeight(16)
+        footer.setToolTip(APP_REPO_URL)
+        footer.setStyleSheet(f"""
+            QPushButton {{
+                background: transparent;
+                border: none;
+                color: rgba(250, 250, 250, 108);
+                font-family: '{num_font_family()}';
+                font-size: 10px;
+                padding: 0px;
+            }}
+            QPushButton:hover {{
+                color: #FAFAFA;
+            }}
+        """)
+        footer.clicked.connect(lambda: webbrowser.open(APP_REPO_URL))
+        pv.addWidget(footer)
 
         root.addWidget(self.panel)
         self.panel.hide()

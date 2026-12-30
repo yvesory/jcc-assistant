@@ -26,6 +26,11 @@ ICON_CACHE_DIR = CACHE_DIR / "icons"
 SETTINGS_PATH = DATA_DIR / "settings.json"
 SNAPSHOT_PATH = CACHE_DIR / "last_snapshot.json"
 
+APP_NAME = "JCC Assistant"
+APP_VERSION = "1.1.0"
+APP_AUTHOR = "yvesory"
+APP_REPO_URL = "https://github.com/yvesory/jcc-assistant"
+
 TARGET_PROCESS_NAME = "jkchess_hd"
 TARGET_WINDOW_CLASS = "UnityWndClass"
 

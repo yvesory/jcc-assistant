@@ -15,13 +15,13 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from src.capture import NO_NEW_FRAME, FastScreenCapturer
-from src.config import FilterConfig
+from src.config import APP_AUTHOR, APP_NAME, APP_VERSION, FilterConfig
 from src.data_client import download_icons, fetch_if_needed, rebuild_bundle_from_snapshot
 from src.icon_gen import ensure_app_icon
 from src.logger import get_logger, install_exception_hooks
 from src.models import CompDetail, DataBundle
 from src.recognizer import POPUP_ROI, STAGE_ROI, GameFrameRecognizer
-from src.ui.drawer_window import CompDrawerWindow
+from src.ui.drawer_window import AboutDialog, CompDrawerWindow
 from src.ui.icon_loader import IconCache
 from src.ui.overlay_window import PassThroughOverlayWindow
 from src.ui.theme import ui_font_family
@@ -185,9 +185,9 @@ class JccAssistantApp:
         self.drawer.minimize_to_tray_requested.connect(self.minimize_to_tray)
         self.drawer.quit_requested.connect(self.quit)
 
-        # 右下角系统托盘图标与菜单（精简为 4 项）
+        # 右下角系统托盘图标与菜单
         self.tray_icon = QSystemTrayIcon(self.app_icon)
-        self.tray_icon.setToolTip("金铲铲助手")
+        self.tray_icon.setToolTip(f"{APP_NAME} v{APP_VERSION} · by {APP_AUTHOR}")
         self.tray_menu = QMenu()
         ff = ui_font_family()
         self.tray_menu.setStyleSheet(f"""
@@ -233,6 +233,10 @@ class JccAssistantApp:
         self.tray_menu.addAction(self.act_autostart)
 
         self.tray_menu.addSeparator()
+
+        act_about = QAction(f"关于 {APP_NAME}", self.tray_menu)
+        act_about.triggered.connect(self._show_about_dialog)
+        self.tray_menu.addAction(act_about)
 
         act_quit = QAction("彻底退出", self.tray_menu)
         act_quit.triggered.connect(self.quit)
@@ -315,13 +319,21 @@ class JccAssistantApp:
                 app_inst.installNativeEventFilter(self._hotkey_filter)
         if self._hotkey_registered:
             self.act_restore.setText(f"显示/隐藏 ({self._hotkey_label})")
-            self.tray_icon.setToolTip(f"金铲铲助手 ({self._hotkey_label} 显隐 / {self._scan_hotkey_label} 识别)")
+            self.tray_icon.setToolTip(f"{APP_NAME} v{APP_VERSION} · by {APP_AUTHOR} ({self._hotkey_label} / {self._scan_hotkey_label})")
             self.logger.info("全局快捷键已注册: 显隐=%s, 手动识别=%s", self._hotkey_label, self._scan_hotkey_label)
         if self._scan_hotkey_registered:
             self.drawer.scan_btn.setToolTip(f"手动识别海克斯/神器 ({self._scan_hotkey_label})")
 
+    def _show_about_dialog(self) -> None:
+        dlg = AboutDialog(None)
+        screen = QGuiApplication.primaryScreen()
+        if screen is not None:
+            center = screen.availableGeometry().center()
+            dlg.move(center.x() - dlg.width() // 2, center.y() - dlg.height() // 2)
+        dlg.exec()
+
     def start(self) -> None:
-        self.logger.info("金铲铲助手启动")
+        self.logger.info("%s v%s (by %s) 启动", APP_NAME, APP_VERSION, APP_AUTHOR)
         install_exception_hooks(on_error=lambda msg: self.signals.tray_error.emit(msg))
         self._start_ipc_server()
         self._register_hotkey()
