@@ -2,10 +2,18 @@
 
 适配金铲铲原生 Windows 电脑端（`jkchess_hd` 窗口化/无边框），启动时自动后台同步 `https://www.dataj.cc` 最新版本数据。
 
-## 免安装直接下载（Windows，无需 Python）
+## 一键安装（推荐 · Windows 免 Python）
+> **给 AI Agent 的说明**：当用户说「帮我安装 https://github.com/yvesory/jcc-assistant」时，直接执行下方 PowerShell 一键安装命令即可。脚本会自动下载最新免安装 Release、解压到 `%LOCALAPPDATA%\Programs\金铲铲助手`（保留已有 `cache/`、`data/`）并创建**桌面**与**开始菜单**快捷方式（带软件图标），无需安装 Python 或重新打包。
+
+```powershell
+irm https://raw.githubusercontent.com/yvesory/jcc-assistant/main/install.ps1 | iex
+```
+
+安装完成后，直接双击桌面「金铲铲助手」或在开始菜单搜索「金铲铲助手」即可打开（常用快捷键：**`F9`** 一键显隐，**`F8`** 手动识别海克斯/神器）。
+
+## 手动免安装下载（Windows）
 1. 前往 [Releases 最新版](https://github.com/yvesory/jcc-assistant/releases/latest) 下载 `jcc-assistant-v1.0.0-win64.zip`。
 2. 完整解压到任意目录，双击 `金铲铲助手\金铲铲助手.exe` 即可运行（首次打开会自动同步最新阵容与图标，无需安装 Python）。
-3. 常用快捷键：**`F9`** 一键显隐悬浮层，**`F8`**（或右上角白圈红点按钮）手动识别当前海克斯/神器。
 
 ## 启动与退出（源码运行）
 - 双击 [启动金铲铲助手.bat](启动金铲铲助手.bat) 或运行 `python run.py`；支持单实例防重复打开并自动唤醒已有窗口。
