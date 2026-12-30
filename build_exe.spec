@@ -60,6 +60,36 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+
+# 剔除确认未使用的超大 DLL/资源（不播视频、不用 QML/PDF/软件渲染/AVIF）
+_DROP_SUBSTRINGS = (
+    "opencv_videoio_ffmpeg",
+    "opengl32sw.dll",
+    "qt6quick",
+    "qt6qml",
+    "qt6pdf",
+    "qt6shadertools",
+    "qt6virtualkeyboard",
+    "qt6opengl",
+    "qt6designer",
+    "qt6web",
+    "pyside6\\translations\\",
+    "pyside6/translations/",
+    "pyside6\\qml\\",
+    "pyside6/qml/",
+    "_avif.cp",
+)
+
+
+def _keep_entry(entry) -> bool:
+    name = (entry[0] or "").lower()
+    src = (entry[1] or "").lower()
+    return not any(tok in name or tok in src for tok in _DROP_SUBSTRINGS)
+
+
+a.binaries = [e for e in a.binaries if _keep_entry(e)]
+a.datas = [e for e in a.datas if _keep_entry(e)]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(
