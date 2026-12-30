@@ -1,0 +1,30 @@
+# Build & packaging
+build/
+dist/
+*.spec.bak
+
+# Runtime cache, settings & logs
+cache/
+data/
+logs/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Verification artifacts & scratch
+tests/artifacts/
+
+# Local session notes
+MEMORY.md
+STATUS.md
+
+# Unrelated info_gap tool in workspace
+info_gap/
+reports/
+run_info_gap.py
+tests/verify_info_gap.py
+启动信息差收集工具.bat

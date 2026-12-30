@@ -1,0 +1,1 @@
+"""JCC Overlay Assistant package."""
